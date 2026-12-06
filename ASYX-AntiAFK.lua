@@ -1,6 +1,8 @@
 
--- ASYX Anti-AFK
--- Made by ASYX Store
+--========================================--
+--          ASYX ANTI-AFK v2.0            --
+--           Made by ASYX Store           --
+--========================================--
 
 local Players = game:GetService("Players")
 local VirtualUser = game:GetService("VirtualUser")
@@ -11,16 +13,26 @@ if not Player then return end
 
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
+-- Remove previous GUI
 local OldGui = PlayerGui:FindFirstChild("ASYX_AntiAFK")
-if OldGui then OldGui:Destroy() end
+if OldGui then
+    OldGui:Destroy()
+end
 
 local Enabled = true
 local IdleConnection
+local Dragging = false
+local DragStart
+local StartPosition
 
--- GUI
+--========================================--
+--                 GUI                    --
+--========================================--
+
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "ASYX_AntiAFK"
 Gui.ResetOnSpawn = false
+Gui.IgnoreGuiInset = true
 Gui.Parent = PlayerGui
 
 local Main = Instance.new("Frame")
@@ -41,8 +53,17 @@ Stroke.Color = Color3.fromRGB(35, 115, 255)
 Stroke.Thickness = 2
 Stroke.Parent = Main
 
--- Header
+-- Fixed scale
+local FixedScale = Instance.new("UIScale")
+FixedScale.Scale = 1
+FixedScale.Parent = Main
+
+--========================================--
+--                HEADER                  --
+--========================================--
+
 local Header = Instance.new("Frame")
+Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 48)
 Header.BackgroundColor3 = Color3.fromRGB(20, 35, 65)
 Header.BorderSizePixel = 0
@@ -64,7 +85,10 @@ Title.Font = Enum.Font.GothamBold
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = Header
 
--- Status
+--========================================--
+--                 STATUS                 --
+--========================================--
+
 local Status = Instance.new("TextLabel")
 Status.Position = UDim2.fromOffset(0, 65)
 Status.Size = UDim2.new(1, 0, 0, 25)
@@ -75,7 +99,10 @@ Status.TextSize = 14
 Status.Font = Enum.Font.GothamMedium
 Status.Parent = Main
 
--- Toggle button
+--========================================--
+--              TOGGLE BUTTON             --
+--========================================--
+
 local Toggle = Instance.new("TextButton")
 Toggle.Position = UDim2.fromOffset(35, 103)
 Toggle.Size = UDim2.new(1, -70, 0, 38)
@@ -91,7 +118,10 @@ local ButtonCorner = Instance.new("UICorner")
 ButtonCorner.CornerRadius = UDim.new(0, 8)
 ButtonCorner.Parent = Toggle
 
--- Footer
+--========================================--
+--                 FOOTER                 --
+--========================================--
+
 local Footer = Instance.new("TextLabel")
 Footer.Position = UDim2.fromOffset(0, 151)
 Footer.Size = UDim2.new(1, 0, 0, 20)
@@ -102,10 +132,9 @@ Footer.TextSize = 11
 Footer.Font = Enum.Font.Gotham
 Footer.Parent = Main
 
--- Drag functionality
-local Dragging = false
-local DragStart
-local StartPosition
+--========================================--
+--               DRAG SYSTEM              --
+--========================================--
 
 Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
@@ -128,6 +157,7 @@ UserInputService.InputChanged:Connect(function(input)
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
+
         local Delta = input.Position - DragStart
 
         Main.Position = UDim2.new(
@@ -139,7 +169,42 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- Anti-AFK
+--========================================--
+--          WINDOW RESIZE SYSTEM          --
+--========================================--
+
+local function KeepMenuVisible()
+    local Camera = workspace.CurrentCamera
+    if not Camera then return end
+
+    local Viewport = Camera.ViewportSize
+    local MenuWidth = Main.AbsoluteSize.X
+    local MenuHeight = Main.AbsoluteSize.Y
+
+    local CurrentX = Main.AbsolutePosition.X
+    local CurrentY = Main.AbsolutePosition.Y
+
+    local MaxX = math.max(0, Viewport.X - MenuWidth)
+    local MaxY = math.max(0, Viewport.Y - MenuHeight)
+
+    CurrentX = math.clamp(CurrentX, 0, MaxX)
+    CurrentY = math.clamp(CurrentY, 0, MaxY)
+
+    Main.Position = UDim2.fromOffset(CurrentX, CurrentY)
+end
+
+local Camera = workspace.CurrentCamera
+
+if Camera then
+    Camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+        KeepMenuVisible()
+    end)
+end
+
+--========================================--
+--                ANTI-AFK                --
+--========================================--
+
 local function StartAntiAFK()
     if IdleConnection then
         IdleConnection:Disconnect()
@@ -155,6 +220,10 @@ local function StartAntiAFK()
         end)
     end)
 end
+
+--========================================--
+--              UPDATE STATUS             --
+--========================================--
 
 local function UpdateStatus()
     if Enabled then
@@ -172,6 +241,7 @@ end
 
 Toggle.MouseButton1Click:Connect(function()
     Enabled = not Enabled
+
     UpdateStatus()
 
     if Enabled then
@@ -182,5 +252,10 @@ Toggle.MouseButton1Click:Connect(function()
     end
 end)
 
+--========================================--
+--                 START                  --
+--========================================--
+
 StartAntiAFK()
 UpdateStatus()
+KeepMenuVisible()
