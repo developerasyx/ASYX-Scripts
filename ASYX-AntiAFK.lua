@@ -1,7 +1,4 @@
 
--- ASYX STORE | ANTI-AFK
--- Rebranded Anti-AFK GUI
-
 local Players = game:GetService("Players")
 local VirtualUser = game:GetService("VirtualUser")
 local CoreGui = game:GetService("CoreGui")
