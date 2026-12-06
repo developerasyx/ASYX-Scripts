@@ -1,6 +1,6 @@
 
 --========================================--
---          ASYX ANTI-AFK v2.0            --
+--          ASYX ANTI-AFK v2.1            --
 --           Made by ASYX Store           --
 --========================================--
 
@@ -53,7 +53,6 @@ Stroke.Color = Color3.fromRGB(35, 115, 255)
 Stroke.Thickness = 2
 Stroke.Parent = Main
 
--- Fixed scale
 local FixedScale = Instance.new("UIScale")
 FixedScale.Scale = 1
 FixedScale.Parent = Main
@@ -123,6 +122,7 @@ ButtonCorner.Parent = Toggle
 --========================================--
 
 local Footer = Instance.new("TextLabel")
+Footer.Name = "ASYX_Branding"
 Footer.Position = UDim2.fromOffset(0, 151)
 Footer.Size = UDim2.new(1, 0, 0, 20)
 Footer.BackgroundTransparency = 1
@@ -131,6 +131,45 @@ Footer.TextColor3 = Color3.fromRGB(115, 135, 165)
 Footer.TextSize = 11
 Footer.Font = Enum.Font.Gotham
 Footer.Parent = Main
+
+--========================================--
+--          BRAND PROTECTION              --
+--========================================--
+
+local OriginalFooterText = "Made by ASYX Store"
+local ProtectingFooter = false
+
+local function RestoreFooter()
+    if ProtectingFooter then return end
+    ProtectingFooter = true
+
+    pcall(function()
+        if Footer.Parent ~= Main then
+            Footer.Parent = Main
+        end
+
+        if Footer.Text ~= OriginalFooterText then
+            Footer.Text = OriginalFooterText
+        end
+
+        if not Footer.Visible then
+            Footer.Visible = true
+        end
+
+        Footer.Position = UDim2.fromOffset(0, 151)
+        Footer.Size = UDim2.new(1, 0, 0, 20)
+    end)
+
+    ProtectingFooter = false
+end
+
+Footer:GetPropertyChangedSignal("Text"):Connect(RestoreFooter)
+Footer:GetPropertyChangedSignal("Visible"):Connect(RestoreFooter)
+Footer:GetPropertyChangedSignal("Position"):Connect(RestoreFooter)
+Footer:GetPropertyChangedSignal("Size"):Connect(RestoreFooter)
+Footer.AncestryChanged:Connect(RestoreFooter)
+
+RestoreFooter()
 
 --========================================--
 --               DRAG SYSTEM              --
@@ -196,9 +235,9 @@ end
 local Camera = workspace.CurrentCamera
 
 if Camera then
-    Camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-        KeepMenuVisible()
-    end)
+    Camera:GetPropertyChangedSignal("ViewportSize"):Connect(
+        KeepMenuVisible
+    )
 end
 
 --========================================--
@@ -253,7 +292,7 @@ Toggle.MouseButton1Click:Connect(function()
 end)
 
 --========================================--
---                 START                  --
+--                  START                 --
 --========================================--
 
 StartAntiAFK()
